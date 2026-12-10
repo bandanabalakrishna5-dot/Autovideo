@@ -53,7 +53,9 @@ class MainActivity : ComponentActivity() {
     val iconPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         // OpenMultipleDocuments is already constrained to image/png; content URIs
         // commonly do not expose their filename in the URI string.
-        val icons = uris.filter { contentResolver.getType(it)?.equals("image/png", ignoreCase = true) != false }
+        // The picker is launched with the image/png MIME filter, so retain its
+        // returned content URIs directly (their filenames are not reliable).
+        val icons = uris
         SessionManager.update { old -> old.copy(selectedIcons = icons, document = old.document?.let { d -> d.copy(items = ImageMatcher.match(d.items, icons)) }, message = "Selected ${icons.size} PNG icons") }
     }
     if (screen == "calibration") { CalibrationScreen(onBack = { screen = "dashboard" }); return }
