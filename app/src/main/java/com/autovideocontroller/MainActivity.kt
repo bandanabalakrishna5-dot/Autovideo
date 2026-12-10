@@ -61,9 +61,18 @@ class MainActivity : ComponentActivity() {
         item { Text("Offline, session-only automation for your own PixelLab and InShot workflow.", style = MaterialTheme.typography.bodyMedium) }
         item { AssistChip(onClick = onOpenAccessibility, label = { Text(if (accessibilityEnabled) "Accessibility enabled" else "Enable accessibility") }) }
         item { OutlinedTextField(source, { source = it }, Modifier.fillMaxWidth().height(180.dp), label = { Text("Paste JSON, CSV, or structured CSV-style text") }) }
-        item { Button(onClick = { try { val trimmed = source.trim(); val doc = if (trimmed.startsWith("{") || trimmed.startsWith("[")) JsonParser.parse(trimmed) else CsvParser.parse(trimmed); SessionManager.update { it.copy(document = doc, state = AutomationState.READY, message = "Imported ${doc.items.size} records") }; parseError = null } catch (e: Exception) { parseError = e.message } }) { Text("Import comparison data") }; parseError?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
-        item { OutlinedButton(onClick = { iconPicker.launch(arrayOf("image/png")) }) { Text("Select PNG icons") } }
-        item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button(onClick = { screen = "calibration" }) { Text("Configure automation") }; OutlinedButton(onClick = onPause) { Text("Pause") }; OutlinedButton(onClick = onResume) { Text("Resume") }; OutlinedButton(onClick = onStop) { Text("Emergency stop & clear") } } }
+        item { Button(onClick = { try { val trimmed = source.trim(); val doc = if (trimmed.startsWith("{") || trimmed.startsWith("[")) JsonParser.parse(trimmed) else CsvParser.parse(trimmed); SessionManager.update { it.copy(document = doc, state = AutomationState.READY, message = "Imported ${doc.items.size} records") }; parseError = null } catch (e: Exception) { parseError = e.message } }, modifier = Modifier.fillMaxWidth()) { Text("Import comparison data", maxLines = 1) }; parseError?.let { Text(it, color = MaterialTheme.colorScheme.error) } }
+        item { OutlinedButton(onClick = { iconPicker.launch(arrayOf("image/png")) }, modifier = Modifier.fillMaxWidth()) { Text("Select PNG icons", maxLines = 1) } }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { screen = "calibration" }, modifier = Modifier.fillMaxWidth()) { Text("Configure automation", maxLines = 1) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = onPause, modifier = Modifier.weight(1f)) { Text("Pause", maxLines = 1) }
+                    OutlinedButton(onClick = onResume, modifier = Modifier.weight(1f)) { Text("Resume", maxLines = 1) }
+                }
+                OutlinedButton(onClick = onStop, modifier = Modifier.fillMaxWidth()) { Text("Emergency stop & clear", maxLines = 1) }
+            }
+        }
         item { Text("Status: ${session.message}") }
         session.document?.let { doc ->
             item { Text("Preview — ${doc.heading}", style = MaterialTheme.typography.titleMedium) }
@@ -76,7 +85,7 @@ class MainActivity : ComponentActivity() {
                 val inshot = InShotCalibration(createProject = session.inShotSteps)
                 val plan = PixelLabController().plan(doc, pixel) + InShotController().plan(inshot)
                 onRun(plan)
-            }) { Text("Start automation") } }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Start automation", maxLines = 1) } }
             item { Text("Before starting, configure PixelLab and InShot actions. The controller never overwrites a template or bypasses paid features.", style = MaterialTheme.typography.bodySmall) }
         }
     } }
@@ -99,11 +108,11 @@ class MainActivity : ComponentActivity() {
                 val action = when (mode) { "Tap" -> AutomationAction.Tap(x.toFloatOrNull() ?: return@Button, y.toFloatOrNull() ?: return@Button, meta); "Text" -> AutomationAction.EnterText("CALIBRATION", control.ifBlank { null }, meta); else -> AutomationAction.Click(if (control.contains('/')) control else null, if (control.contains('/')) null else control, meta) }
                 SessionManager.update { old -> if (target == "PixelLab") old.copy(pixelLabSteps = old.pixelLabSteps + action, message = "Added PixelLab calibration step") else old.copy(inShotSteps = old.inShotSteps + action, message = "Added InShot calibration step") }
                 control = ""; x = ""; y = ""
-            }) { Text("Add calibrated step") }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Add calibrated step", maxLines = 1) }
             Text("Added PixelLab steps: ${SessionManager.session.value.pixelLabSteps.size}; InShot steps: ${SessionManager.session.value.inShotSteps.size}")
             Text("PixelLab: add template-opening clicks, then editable layers. InShot: add project/import/ratio/effect/music/export controls in order. Text-layer steps receive heading/value/unit/title values during PixelLab batches.")
             Text("If a control is not accessible, use a coordinate action only after you verify it on your phone. Ads, purchase dialogs, passwords, OTPs and unexpected apps are always blocked.")
-            Button(onClick = onBack) { Text("I understand") }
+            Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("I understand", maxLines = 1) }
         }
     }
 }
