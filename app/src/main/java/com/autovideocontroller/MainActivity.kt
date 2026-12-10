@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -45,6 +46,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { super.onStop(); if (isFinishing) { engine?.stop(); SessionManager.clear("Closed and cleared") } }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun Dashboard(accessibilityEnabled: Boolean, onOpenAccessibility: () -> Unit, onRun: (List<AutomationAction>) -> Unit, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
     val session by SessionManager.session.collectAsState(); var source by remember { mutableStateOf("") }; var parseError by remember { mutableStateOf<String?>(null) }
     var screen by remember { mutableStateOf("dashboard") }
@@ -78,6 +80,7 @@ class MainActivity : ComponentActivity() {
     } }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun CalibrationScreen(onBack: () -> Unit) {
     var target by remember { mutableStateOf("PixelLab") }; var mode by remember { mutableStateOf("Click") }
     var control by remember { mutableStateOf("") }; var x by remember { mutableStateOf("") }; var y by remember { mutableStateOf("") }
