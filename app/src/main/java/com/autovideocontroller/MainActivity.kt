@@ -51,7 +51,9 @@ class MainActivity : ComponentActivity() {
     val session by SessionManager.session.collectAsState(); var source by remember { mutableStateOf("") }; var parseError by remember { mutableStateOf<String?>(null) }
     var screen by remember { mutableStateOf("dashboard") }
     val iconPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        val icons = uris.filter { it.toString().lowercase().endsWith(".png") }
+        // OpenMultipleDocuments is already constrained to image/png; content URIs
+        // commonly do not expose their filename in the URI string.
+        val icons = uris.filter { contentResolver.getType(it)?.equals("image/png", ignoreCase = true) != false }
         SessionManager.update { old -> old.copy(selectedIcons = icons, document = old.document?.let { d -> d.copy(items = ImageMatcher.match(d.items, icons)) }, message = "Selected ${icons.size} PNG icons") }
     }
     if (screen == "calibration") { CalibrationScreen(onBack = { screen = "dashboard" }); return }
