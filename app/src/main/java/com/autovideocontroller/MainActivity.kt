@@ -79,16 +79,14 @@ class MainActivity : ComponentActivity() {
         session.document?.let { doc ->
             item { Text("Preview — ${doc.heading}", style = MaterialTheme.typography.titleMedium) }
             items(doc.items) { item -> Text("${item.title}: ${item.value} ${item.unit}${if (item.imageUri == null) "  • icon missing" else ""}") }
-            item { Button(enabled = accessibilityEnabled && doc.items.all { it.imageUri != null }, onClick = {
-                // Empty calibration intentionally produces no unsafe clicks; configure actions before real use.
+            item { Button(enabled = accessibilityEnabled && doc.items.all { it.imageUri != null } && session.pixelLabSteps.isNotEmpty(), onClick = {
+                // Generate only the PixelLab batch here. InShot is a separate user-confirmed workflow.
                 val textSteps = session.pixelLabSteps.filterIsInstance<AutomationAction.EnterText>()
                 val controls = session.pixelLabSteps.filterNot { it is AutomationAction.EnterText }
                 val pixel = PixelLabCalibration(openTemplate = controls, heading = textSteps.take(1), value = textSteps.drop(1).take(1), unit = textSteps.drop(2).take(1), title = textSteps.drop(3).take(1))
-                val inshot = InShotCalibration(createProject = session.inShotSteps)
-                val plan = PixelLabController().plan(doc, pixel) + InShotController().plan(inshot)
-                onRun(plan)
-            }, modifier = Modifier.fillMaxWidth()) { Text("Start automation", maxLines = 1) } }
-            item { Text("Before starting, configure PixelLab and InShot actions. The controller never overwrites a template or bypasses paid features.", style = MaterialTheme.typography.bodySmall) }
+                onRun(PixelLabController().plan(doc, pixel))
+            }, modifier = Modifier.fillMaxWidth()) { Text("Generate PixelLab images", maxLines = 1) } }
+            item { Text("Generate runs the calibrated PixelLab sequence, pauses for export confirmation, and never overwrites the master template. Configure InShot separately after verifying the generated images.", style = MaterialTheme.typography.bodySmall) }
         }
     } }
 }
